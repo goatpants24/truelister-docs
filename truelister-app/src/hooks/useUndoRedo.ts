@@ -23,8 +23,6 @@ type UndoRedoAction<T> =
   | { type: 'REDO' }
   | { type: 'RESET'; payload: T };
 
-const EMPTY_FUTURE: any[] = [];
-
 function undoRedoReducer<T>(
   state: UndoRedoState<T>,
   action: UndoRedoAction<T>
@@ -58,7 +56,6 @@ function undoRedoReducer<T>(
           present: state.lastCommitted,
           isDirty: false,
           future: [state.present, ...state.future],
-          isDirty: false,
         };
       }
       if (state.past.length === 0) return state;
@@ -69,7 +66,6 @@ function undoRedoReducer<T>(
         lastCommitted: previous,
         isDirty: false,
         future: [state.present, ...state.future],
-        isDirty: false,
       };
     }
     case 'REDO': {
@@ -81,7 +77,6 @@ function undoRedoReducer<T>(
         lastCommitted: next,
         isDirty: false,
         future: state.future.slice(1),
-        isDirty: false,
       };
     }
     case 'RESET': {
