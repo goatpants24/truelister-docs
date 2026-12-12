@@ -3,7 +3,7 @@ import {
   FileSystemUploadType,
 } from 'expo-file-system/legacy';
 import { GOOGLE_DRIVE_CONFIG } from '../config';
-import { getAppsScriptUrl, getDriveFolderId } from './localStorage';
+import { getAppsScriptUrl, getDriveFolderId, isValidAppsScriptUrl } from './localStorage';
 
 /**
  * Upload original photo to Google Drive via Apps Script web app.
@@ -28,6 +28,13 @@ export async function uploadToDrive(
     return {
       success: false,
       error: 'Drive upload not configured. Open the Settings tab and add your Apps Script URL.',
+    };
+  }
+
+  if (!isValidAppsScriptUrl(uploadEndpoint)) {
+    return {
+      success: false,
+      error: 'Security Error: Invalid Apps Script URL domain.',
     };
   }
 

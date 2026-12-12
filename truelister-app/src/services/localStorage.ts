@@ -215,6 +215,15 @@ let cachedAppsScriptUrl: string | null = null;
 let cachedSpreadsheetId: string | null = null;
 let cachedDriveFolderId: string | null = null;
 
+/**
+ * Sentinel: the Apps Script URL is free text from Settings, and the app
+ * POSTs catalog data and photos to it. Only ever send to a real Google
+ * Apps Script endpoint, so a pasted or planted URL cannot exfiltrate data.
+ */
+export function isValidAppsScriptUrl(url: string): boolean {
+  return url.startsWith('https://script.google.com/macros/s/');
+}
+
 export async function getAppsScriptUrl(): Promise<string> {
   if (cachedAppsScriptUrl !== null) return cachedAppsScriptUrl;
   const val = await AsyncStorage.getItem(GLOBAL_KEYS.APPS_SCRIPT_URL);

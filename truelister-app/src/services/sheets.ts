@@ -1,6 +1,6 @@
 import { GOOGLE_SHEETS_CONFIG } from '../config';
 import { CatalogItem, DropdownOptions } from '../types';
-import { getSpreadsheetId as getStoredSpreadsheetId, getAppsScriptUrl } from './localStorage';
+import { getSpreadsheetId as getStoredSpreadsheetId, getAppsScriptUrl, isValidAppsScriptUrl } from './localStorage';
 
 const { DEFAULT_SPREADSHEET_ID, SHEET_NAME, DROPDOWNS_SHEET } = GOOGLE_SHEETS_CONFIG;
 
@@ -414,6 +414,7 @@ export async function testConnection(type: 'sheet' | 'script'): Promise<{ succes
     try {
       const url = await getAppsScriptUrl();
       if (!url) return { success: false, error: 'Apps Script URL not configured in Settings.' };
+      if (!isValidAppsScriptUrl(url)) return { success: false, error: 'Security Error: Invalid Apps Script URL domain.' };
 
       const response = await fetch(url, {
         method: 'POST',
@@ -435,6 +436,11 @@ export async function appendItem(item: CatalogItem): Promise<boolean> {
 
   if (!appsScriptUrl) {
     console.warn('Apps Script URL not configured. Open the Settings tab to add it.');
+    return false;
+  }
+
+  if (!isValidAppsScriptUrl(appsScriptUrl)) {
+    console.error('Security Error: Invalid Apps Script URL domain. Refusing to send catalog data.');
     return false;
   }
 
